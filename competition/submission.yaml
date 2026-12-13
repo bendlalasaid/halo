@@ -120,7 +120,7 @@ finetune:
 # much, and why. A platform you don't disclose there can't count toward its partner's track.
 partner:
   used: "Modal ran the official Halo image for the 18 CPU tests and the full base-vs-head benchmark: one 16-CPU container, 8 measured/warm-up launches, 562.1s wall time. The reference row is CPU-only; the GPU was idle."
-  url: ""           # where to look at what you built, for example a demo
+  url: "https://boite412--halo-tokenize-demo.us-east.modal.run"           # where to look at what you built, for example a demo
   video: ""
 
 # ------------------------------------------------------------------------------------------------------------

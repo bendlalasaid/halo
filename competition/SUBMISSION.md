@@ -7,7 +7,7 @@
 - Category: `tokenization`
 - Reference row: `qwen3-4b-tokenization-cpu16`
 - Best-use tracks: `modal`
-- Team lead: @benzaid32
+- Team lead: @bendlalasaid
 - Branch of the public fork that holds the final code: `work`
 - Writeup: <https://huggingface.co/spaces/benzaid/halo-tokenization>
 
@@ -54,4 +54,4 @@ Only the raw-text packed path (`pack_sequences` and `append_eos`). Chat and VLM 
 
 ## Acknowledgment
 
-- Rules read and accepted by: @benzaid32, 2026-12-01
+- Rules read and accepted by: @bendlalasaid, 2026-12-01
