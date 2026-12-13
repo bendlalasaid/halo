@@ -7,7 +7,7 @@
 - Category: `tokenization`
 - Reference row: `muse-glimmer-30b-tokenization-cpu16` (custom; no reference row in `rows.yaml`; Meta's models are measured with a command of your own)
 - Best-use tracks: `modal`
-- Team lead: @benzaid32
+- Team lead: @bendlalasaid
 - Branch of the public fork that holds the final code: `opt-meta`
 - Writeup: <https://huggingface.co/spaces/benzaid/halo-tokenization>
 - Live demo: <https://boite412--halo-tokenize-demo.us-east.modal.run>
@@ -47,4 +47,4 @@ Only the raw-text packed path (`pack_sequences` and `append_eos`). Chat and VLM 
 
 ## Acknowledgment
 
-- Rules read and accepted by: @benzaid32, 2026-12-01
+- Rules read and accepted by: @bendlalasaid, 2026-12-01
