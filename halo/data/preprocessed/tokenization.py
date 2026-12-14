@@ -1,19 +1,18 @@
 """Offline tokenization of a corpus: text and VLM rows to input_ids, attention_mask and baked labels."""
 
 import functools
+import hashlib
 import logging
 import os
-import subprocess
-import sys
-import tempfile
 import time
 from collections.abc import Callable
-from pathlib import Path
 from typing import Any
 
+import numpy as np
 import pyarrow as pa
 import torch
 from datasets import Dataset, Features, Value
+from datasets.fingerprint import update_fingerprint
 from jinja2 import TemplateError
 from PIL import UnidentifiedImageError
 from PIL.Image import DecompressionBombError
@@ -243,18 +242,70 @@ def _bake_labels(
     )
 
 
+def _arrow_strings_to_awkward(column: Any) -> Any:
+    """Build gigatoken's string input from the column's own Arrow buffers.
+
+    ``ak.from_arrow`` recopies the text, which on the 100,000-document sample costs about 1.5 s, five times the
+    encoding itself. This lays the offsets and the byte buffer out the way ``ak.from_arrow`` would (same list and
+    element parameters, taken from a tiny template) and only copies the bytes when the column is split into
+    several chunks.
+    """
+    template = ak.from_arrow(pa.array(["a"], type=pa.string())).layout
+    chunks = column.chunks if isinstance(column, pa.ChunkedArray) else [column]
+    offsets = np.empty(len(column) + 1, dtype=np.int64)
+    offsets[0] = 0
+    pieces = []
+    base = 0
+    position = 0
+    for chunk in chunks:
+        count = len(chunk)
+        if count == 0:
+            continue
+        buffers = chunk.buffers()
+        dtype = np.int64 if isinstance(chunk, pa.LargeStringArray) else np.int32
+        stored = np.frombuffer(buffers[1], dtype=dtype)
+        first = chunk.offset
+        chunk_offsets = stored[first : first + count + 1]
+        start, end = int(chunk_offsets[0]), int(chunk_offsets[-1])
+        if end == start or buffers[2] is None:
+            data = np.empty(0, dtype=np.uint8)
+        else:
+            data = np.frombuffer(buffers[2], dtype=np.uint8)[start:end]
+        offsets[position + 1 : position + count + 1] = chunk_offsets[1:] - start + base
+        position += count
+        base += end - start
+        pieces.append(data)
+    if len(pieces) == 1:
+        values = pieces[0]
+    else:
+        values = np.empty(base, dtype=np.uint8)
+        cursor = 0
+        for data in pieces:
+            values[cursor : cursor + len(data)] = data
+            cursor += len(data)
+    # gigatoken reads 64-bit offsets, which is also what ak.from_arrow yields for a chunked string column.
+    index = ak.index.Index64(offsets)
+    layout = ak.contents.ListOffsetArray(
+        index,
+        ak.contents.NumpyArray(values, parameters=dict(template.content.parameters)),
+        parameters=dict(template.parameters),
+    )
+    return ak.Array(layout)
+
+
 def _tokenize_text_fast(
     dataset: Dataset,
     tokenizer: PreTrainedTokenizer,
     config: PreprocessingConfig,
 ) -> Dataset | None:
-    """Whole-split raw-text tokenization through gigatoken's Rust batch encoder.
+    """Whole-split raw-text tokenization through gigatoken's Rust batch encoder, in-process and zero-copy.
 
-    Only the untruncated packed-text path: one native batch call replaces the per-batch HF calls and the
-    ``datasets`` writer, and the EOS/attention-mask columns are assembled directly as Arrow. The rows are
-    exactly what :func:`build_text_batch_processor` emits (same kept-row filter, trailing EOS, no truncation).
-    Returns ``None`` when the optional dependency, the tokenizer, or the split shape is unsupported, so the
-    caller falls back to the reference map.
+    Only the untruncated packed-text path: null rows are filtered on the Arrow column and empty strings are
+    dropped after encoding (they produce no tokens), the column is handed to gigatoken as an awkward view over
+    its own buffers, and the EOS/attention-mask columns are assembled directly as Arrow. The rows are exactly
+    what :func:`build_text_batch_processor` emits (same kept-row filter, trailing EOS, no truncation). Returns
+    ``None`` when the optional dependency, the tokenizer, or the split shape is unsupported, so the caller falls
+    back to the reference map.
     """
     if not config.pack_sequences or not config.append_eos or tokenizer.eos_token_id is None:
         logger.info(
@@ -272,38 +323,68 @@ def _tokenize_text_fast(
         f"affinity={len(os.sched_getaffinity(0)) if hasattr(os, 'sched_getaffinity') else None} "
         f"worker={gigatoken._parallel.in_worker_process()}"
     )
+    if gigatoken._parallel.in_worker_process():
+        logger.info("[fast-text] skip worker process")
+        return None
     began = time.perf_counter()
     try:
-        texts = dataset[config.text_field]
-        kept = [index for index, text in enumerate(texts) if isinstance(text, str) and text]
-        if not kept:
+        backend = getattr(tokenizer, "backend_tokenizer", None)
+        if backend is None:
             return None
-        script = Path(__file__).with_name("native_encode.py")
-        with tempfile.TemporaryDirectory() as tmp:
-            tokenizer_path = os.path.join(tmp, "tokenizer.json")
-            texts_path = os.path.join(tmp, "texts.parquet")
-            out_path = os.path.join(tmp, "tokens.arrow")
-            Path(tokenizer_path).write_text(tokenizer.backend_tokenizer.to_str(), encoding="utf-8")
-            selected = dataset.select(kept).select_columns([config.text_field])
-            if config.text_field != "text":
-                selected = selected.rename_column(config.text_field, "text")
-            selected.to_parquet(texts_path)
-            try:
-                subprocess.run(
-                    [sys.executable, str(script), tokenizer_path, texts_path, out_path, str(tokenizer.eos_token_id)],
-                    check=True,
-                    capture_output=True,
-                    text=True,
-                    timeout=600,
-                )
-            except subprocess.CalledProcessError as exc:
-                logger.warning(f"[fast-text] native encoder failed: {exc.stderr}")
-                return None
-            table = pa.ipc.open_file(out_path).read_all()
-        logger.info(f"[fast-text] encoded {len(table)} rows in {time.perf_counter() - began:.3f}s")
-        if len(table) != len(kept):
+        raw = dataset.data
+        table = raw.table if hasattr(raw, "table") else raw
+        column = table.column(config.text_field)
+        if not (pa.types.is_string(column.type) or pa.types.is_large_string(column.type)):
             return None
-        return Dataset(table)
+        source = column.filter(pa.compute.is_valid(column)) if column.null_count else column
+        native = gigatoken.Tokenizer(backend)
+        view = _arrow_strings_to_awkward(source)
+        encoded = native.encode_batch(view, parallel=True)
+        layout = encoded.layout
+        offsets64 = np.asarray(layout.offsets.data, dtype=np.int64)
+        flat = np.asarray(layout.content.data)
+        lengths = np.diff(offsets64)
+        if not lengths.all():
+            # Only an empty string encodes to nothing, and the reference path drops those rows. They hold no
+            # tokens, so the token stream stays where it is and only their offsets go.
+            keep = np.concatenate(([True], lengths > 0))
+            offsets64 = offsets64[keep]
+        kept_count = len(offsets64) - 1
+        if kept_count == 0:
+            return None
+        new_lengths = np.diff(offsets64) + 1
+        offsets = np.zeros(len(new_lengths) + 1, dtype=np.int64)
+        np.cumsum(new_lengths, out=offsets[1:])
+        total = int(offsets[-1])
+        if total >= 2**31:
+            return None
+        is_eos = np.zeros(total, dtype=bool)
+        is_eos[offsets[1:] - 1] = True
+        expanded = np.empty(total, dtype=np.uint32)
+        expanded[is_eos] = tokenizer.eos_token_id
+        expanded[~is_eos] = flat
+        list_offsets = pa.array(offsets.astype(np.int32), type=pa.int32())
+        input_ids = pa.ListArray.from_arrays(list_offsets, pa.array(expanded.astype(np.int32), type=pa.int32()))
+        attention_mask = pa.ListArray.from_arrays(
+            list_offsets, pa.array(np.ones(total, dtype=np.int8), type=pa.int8())
+        )
+        out_table = pa.table({"input_ids": input_ids, "attention_mask": attention_mask})
+        # Dataset() would hash the whole 500 MB result to make a fingerprint. This derives it the way Dataset.map
+        # does, from the input fingerprint and the transform, so the cache identity stays exact without the re-hash.
+        fingerprint = update_fingerprint(
+            getattr(dataset, "_fingerprint", None),
+            _tokenize_text_fast,
+            {
+                "tokenizer_sha256": hashlib.sha256(tokenizer.backend_tokenizer.to_str().encode("utf-8")).hexdigest(),
+                "eos_token_id": tokenizer.eos_token_id,
+                "text_field": config.text_field,
+            },
+        )
+        out_dataset = Dataset(out_table, fingerprint=fingerprint)
+        logger.info(f"[fast-text] encoded {len(out_table)} rows in {time.perf_counter() - began:.3f}s")
+        if len(out_table) != kept_count:
+            return None
+        return out_dataset
     except Exception as exc:  # optional path: an unsupported tokenizer or shape falls back to the reference map
         logger.warning(f"[fast-text] error {type(exc).__name__}: {exc}")
         return None
@@ -322,6 +403,9 @@ def tokenize_dataset(
     the baked rows renders none of them."""
     reject_unrendered_reasoning_effort(tokenizer, config.reasoning_effort_field)
     hf_tokenizer = tokenizer
+    # The raw-text fast path reads the HF tokenizer's own backend, so it runs before the backend is resolved. The
+    # reference path below still resolves it.
+    tokenized = _tokenize_text_fast(dataset, hf_tokenizer, config) if config.mode == "text" else None
     tokenizer = resolve_tokenizer_backend(tokenizer, config.tokenizer_backend)
     if config.mode != "text" and eos_token_ids is None:
         eos_token_ids = resolve_label_eos_token_ids(config, tokenizer)
@@ -333,7 +417,6 @@ def tokenize_dataset(
     )
     context = f"tokenization of '{split_name}' (rows over max_length={config.max_length})"
     if config.mode == "text":
-        tokenized = _tokenize_text_fast(dataset, hf_tokenizer, config)
         if tokenized is None:
             tokenized = coordinated_map(
                 dataset,
