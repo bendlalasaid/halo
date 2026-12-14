@@ -101,4 +101,3 @@ limitations: Only the raw-text packed path (`pack_sequences` and `append_eos`). 
 extra:
   model: meta-models/Muse-Glimmer-30B
   reference_row: muse-glimmer-30b-tokenization-cpu16
-head_commit: d9ab38ff3158b52d447e55d32c1e10e9ba8639f3
