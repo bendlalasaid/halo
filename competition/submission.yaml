@@ -2,16 +2,18 @@ schema: 1
 track: opt-meta
 partner_tracks:
 - modal
-title: 'Muse Glimmer 30B tokenization: 16.502x faster CPU data preparation'
+title: 'Muse Glimmer 30B tokenization: 15.719x faster CPU data preparation'
 description: Halo's raw-text preparation called the HF tokenizer once per document
   and then made a second dataset pass to drop rejected rows. This change keeps the
   same kept-row filter, trailing EOS and row order, but hands the text column to gigatoken's
   native Rust batch encoder as an awkward view over the column's own Arrow buffers
   (no copy of the text), drops empty rows after encoding, and assembles the packed
   int32/int8 token columns directly as Arrow from the encoder's buffers. The result
-  gets the fingerprint Dataset.map would derive instead of re-hashing the whole output.
-  On 16 pinned CPUs the FineWeb-Edu tokenize stage drops from 21.7s to 1.3s; the full
-  compare is 16.502x (4,652,291.6 -> 76,774,173.5 text-tokens/s) with input_ids bit-identical.
+  gets the fingerprint Dataset.map would derive instead of re-hashing the whole output,
+  and is written as a memory-mapped cache table the way Dataset.map leaves its output,
+  so the packing step that follows reads it in its workers without copying it. On
+  16 pinned CPUs the FineWeb-Edu tokenize stage drops from 27.5s to 1.8s; the full
+  compare is 15.719x (3,668,648.4 -> 57,668,417.9 text-tokens/s) with input_ids bit-identical.
   The Muse Glimmer tokenizer is public (Apache-2.0) and loads through transformers
   5.24.1. Halo's compatibility matrix does not list the Muse family, so the rules
   measure it with a command of your own; the measured change is the model-agnostic
@@ -20,7 +22,7 @@ description: Halo's raw-text preparation called the HF tokenizer once per docume
 base_commit: e4048dd7cbbfbc71dacf58281fa0f9063675af9f
 run:
   command: python scripts/benchmarks/reference/compare_muse.py --base e4048dd7cbbfbc71dacf58281fa0f9063675af9f
-    --head d9ab38ff3158b52d447e55d32c1e10e9ba8639f3 --row muse-glimmer-30b-tokenization-cpu16
+    --head a2a0aea67a849de0473f9ea44b8c9cc6314ff8ba --row muse-glimmer-30b-tokenization-cpu16
     --repeats 3
   config: scripts/benchmarks/reference/configs/preparation-fineweb-edu.yaml
   gpus: 1
@@ -29,19 +31,19 @@ run:
 result:
   metric: text-tokens per second over the whole pinned text sample, on 16 pinned CPUs
   unit: text-tokens/s
-  baseline: 4652291.6
-  value: 76774173.5
+  baseline: 3668648.4
+  value: 57668417.9
   repeats: 3
   seed: null
   conditions: 'custom row muse-glimmer-30b-tokenization-cpu16: Meta Muse Glimmer 30B
     has no reference row, so this is a command of your own. CPU only, 16 map workers
     on CPUs 0-15, one cold run of the whole pinned FineWeb-Edu sample per launch,
     one discarded warm-up per side, 3 interleaved repeats per side, base e4048dd7,
-    gain 16.502x (+1550.2%): inputs ok, batch_digests ok.'
+    gain 15.719x (+1471.9%): inputs ok, batch_digests ok.'
   points:
   - label: whole sample
-    baseline: 4652291.6
-    value: 76774173.5
+    baseline: 3668648.4
+    value: 57668417.9
 optimization:
   category: tokenization
   dataset: HuggingFaceFW/fineweb-edu
@@ -60,13 +62,11 @@ finetune:
   post: ''
 partner:
   used: 'Modal ran the official Halo image for the full base-vs-head Muse benchmark:
-    one 16-CPU container, 8 measured/warm-up launches, 329.4s wall time. The custom
+    one 16-CPU container, 8 measured/warm-up launches, 418.8s wall time. The custom
     row is CPU-only; the GPU was idle. Modal also hosts the live demo, which runs
     the reference HF tokenizer and the native path on the same text and checks exact
-    parity, now including Muse Glimmer. Modal also hosts two live services built on
-    the fast path: a single-container demo that runs the reference HF tokenizer and
-    the native path on the same text and checks exact parity, and a fan-out service
-    that tokenizes shards of a text in parallel on 2 to 8 CPU containers (https://boite412--halo-tokenize-fanout.us-east.modal.run).'
+    parity, now including Muse Glimmer. It also hosts a fan-out service that tokenizes
+    shards of a text in parallel on 2 to 8 CPU containers (https://boite412--halo-tokenize-fanout.us-east.modal.run).'
   url: https://boite412--halo-tokenize-demo.us-east.modal.run
   video: ''
 final_review: true
