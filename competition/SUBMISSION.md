@@ -56,3 +56,7 @@ Only the raw-text packed path (`pack_sequences` and `append_eos`). Chat and VLM 
 ## Acknowledgment
 
 - Rules read and accepted by: @bendlalasaid, 2026-12-01
+
+## After the measurement
+
+Later commits on this branch only change these competition files, add the trajectory archive and the X post link, and remove `halo/data/preprocessed/native_encode.py`, an earlier encoder that the fast path never imported. The fast path itself is the code that was measured.
