@@ -1,18 +1,18 @@
 # gemma4-26b-a4b-tokenization-cpu16 full base-vs-head evidence
 # track: opt-gemma; model: google/gemma-4-26B-A4B-it
-# code head: 46c3c77a1872a30a6f4fd2b1a5c15eebe2012857; base: e4048dd7cbbfbc71dacf58281fa0f9063675af9f
-# wall_seconds: 453.0; launch_seconds: 382.8
+# code head: 7304a04ffa6c942653be88263adabdc118a96067; base: e4048dd7cbbfbc71dacf58281fa0f9063675af9f
+# wall_seconds: 445.2; launch_seconds: 341.7
 # Modal ran the official Halo 1.3.0 image in one 16-CPU container; the row is CPU-only.
 
-gemma4-26b-a4b-tokenization-cpu16 base=e4048dd7cbbfbc71dacf58281fa0f9063675af9f head=46c3c77a1872a30a6f4fd2b1a5c15eebe2012857 CPU affinity=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+gemma4-26b-a4b-tokenization-cpu16 base=e4048dd7cbbfbc71dacf58281fa0f9063675af9f head=7304a04ffa6c942653be88263adabdc118a96067 CPU affinity=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
 Filesystem      Size  Used Avail Use% Mounted on
 none            512G  4.0K  512G   1% /
                total        used        free      shared  buff/cache   available
-Mem:           396Gi        77Mi       396Gi          0B        23Mi       396Gi
+Mem:           168Gi        77Mi       168Gi          0B        23Mi       168Gi
 Swap:             0B          0B          0B
-/tmp/tmpy7tmgeqc/work.bundle is okay
+/tmp/tmp9jw2ruen/work.bundle is okay
 The bundle contains this ref:
-46c3c77a1872a30a6f4fd2b1a5c15eebe2012857 refs/heads/work
+7304a04ffa6c942653be88263adabdc118a96067 refs/heads/work
 The bundle requires this ref:
 e4048dd7cbbfbc71dacf58281fa0f9063675af9f 
 The bundle uses this hash algorithm: sha1
@@ -46,8 +46,8 @@ tests/cpu/data/test_rejection_sentinels.py: 39 warnings
     self.pid = os.fork()
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-18 passed, 57 warnings in 43.08s
-[compare] scratch root /tmp/tmpy7tmgeqc/reference (from --root)
+18 passed, 57 warnings in 35.99s
+[compare] scratch root /tmp/tmp9jw2ruen/reference (from --root)
 [compare] gemma4-26b-a4b-tokenization-cpu16: 6 measured launches and 2 discarded warm-up launches, each a cold tokenization run over the whole sample on 16 pinned CPUs. A launch an earlier run of the same base, head and kit finished is read back.
 /usr/local/lib/python3.12/dist-packages/fla/utils/hardware.py:62: UserWarning: Triton is not supported on current platform, roll back to CPU.
   _cpu_device_warning()
@@ -65,44 +65,44 @@ tests/cpu/data/test_rejection_sentinels.py: 39 warnings
 }
 
 Fetching 7 files:   0%|          | 0/7 [00:00<?, ?it/s]Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
-12/14/2026 00:43:25 - WARNING - huggingface_hub.utils._http - Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+12/14/2026 02:47:35 - WARNING - huggingface_hub.utils._http - Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
 
-Fetching 7 files:  14%|█▍        | 1/7 [00:00<00:00,  9.01it/s]
-Fetching 7 files: 100%|██████████| 7/7 [00:00<00:00,  7.65it/s]
-Fetching 7 files: 100%|██████████| 7/7 [00:00<00:00,  7.68it/s]
-[compare] gemma4-26b-a4b-tokenization-cpu16 whole sample head in /tmp/tmpy7tmgeqc/artifacts/comparison/sample/warm-up-head
-[compare] gemma4-26b-a4b-tokenization-cpu16 whole sample base in /tmp/tmpy7tmgeqc/artifacts/comparison/sample/warm-up-base
-[compare] gemma4-26b-a4b-tokenization-cpu16 whole sample base in /tmp/tmpy7tmgeqc/artifacts/comparison/sample/base-1
-[compare] gemma4-26b-a4b-tokenization-cpu16 whole sample head in /tmp/tmpy7tmgeqc/artifacts/comparison/sample/head-1
-[compare] gemma4-26b-a4b-tokenization-cpu16 whole sample head in /tmp/tmpy7tmgeqc/artifacts/comparison/sample/head-2
-[compare] gemma4-26b-a4b-tokenization-cpu16 whole sample base in /tmp/tmpy7tmgeqc/artifacts/comparison/sample/base-2
-[compare] gemma4-26b-a4b-tokenization-cpu16 whole sample base in /tmp/tmpy7tmgeqc/artifacts/comparison/sample/base-3
-[compare] gemma4-26b-a4b-tokenization-cpu16 whole sample head in /tmp/tmpy7tmgeqc/artifacts/comparison/sample/head-3
-gemma4-26b-a4b-tokenization-cpu16: base e4048dd7cbbf, head 46c3c77a1872
+Fetching 7 files:  14%|█▍        | 1/7 [00:00<00:00,  8.28it/s]
+Fetching 7 files: 100%|██████████| 7/7 [00:00<00:00,  8.35it/s]
+Fetching 7 files: 100%|██████████| 7/7 [00:00<00:00,  8.33it/s]
+[compare] gemma4-26b-a4b-tokenization-cpu16 whole sample head in /tmp/tmp9jw2ruen/artifacts/comparison/sample/warm-up-head
+[compare] gemma4-26b-a4b-tokenization-cpu16 whole sample base in /tmp/tmp9jw2ruen/artifacts/comparison/sample/warm-up-base
+[compare] gemma4-26b-a4b-tokenization-cpu16 whole sample base in /tmp/tmp9jw2ruen/artifacts/comparison/sample/base-1
+[compare] gemma4-26b-a4b-tokenization-cpu16 whole sample head in /tmp/tmp9jw2ruen/artifacts/comparison/sample/head-1
+[compare] gemma4-26b-a4b-tokenization-cpu16 whole sample head in /tmp/tmp9jw2ruen/artifacts/comparison/sample/head-2
+[compare] gemma4-26b-a4b-tokenization-cpu16 whole sample base in /tmp/tmp9jw2ruen/artifacts/comparison/sample/base-2
+[compare] gemma4-26b-a4b-tokenization-cpu16 whole sample base in /tmp/tmp9jw2ruen/artifacts/comparison/sample/base-3
+[compare] gemma4-26b-a4b-tokenization-cpu16 whole sample head in /tmp/tmp9jw2ruen/artifacts/comparison/sample/head-3
+gemma4-26b-a4b-tokenization-cpu16: base e4048dd7cbbf, head 7304a04ffa6c
 CPU only: 16 map workers on CPUs 0-15
 point                   base text-tokens/s  head text-tokens/s  speedup  checks
-whole sample                   3,066,662.7        24,817,057.1    8.093  inputs ok, batch_digests ok
-gain (geometric mean over 1 of 1 points): 8.093 (+709.3%, 1 points outside noise)
-[compare] wrote /tmp/tmpy7tmgeqc/artifacts/comparison/result.json
-gemma4-26b-a4b-tokenization-cpu16: base e4048dd7cbbf, head 46c3c77a1872
+whole sample                   3,429,256.9        47,492,404.6   13.849  inputs ok, batch_digests ok
+gain (geometric mean over 1 of 1 points): 13.849 (+1284.9%, 1 points outside noise)
+[compare] wrote /tmp/tmp9jw2ruen/artifacts/comparison/result.json
+gemma4-26b-a4b-tokenization-cpu16: base e4048dd7cbbf, head 7304a04ffa6c
 CPU only: 16 map workers on CPUs 0-15
 point                   base text-tokens/s  head text-tokens/s  speedup  checks
-whole sample                   3,066,662.7        24,817,057.1    8.093  inputs ok, batch_digests ok
-gain (geometric mean over 1 of 1 points): 8.093 (+709.3%, 1 points outside noise)
+whole sample                   3,429,256.9        47,492,404.6   13.849  inputs ok, batch_digests ok
+gain (geometric mean over 1 of 1 points): 13.849 (+1284.9%, 1 points outside noise)
 
 result:
   metric: text-tokens per second over the whole pinned text sample, on 16 pinned CPUs
   unit: text-tokens/s
   repeats: 3
-  baseline: 3066662.7
-  value: 24817057.1
+  baseline: 3429256.9
+  value: 47492404.6
   conditions: 'reference row gemma4-26b-a4b-tokenization-cpu16 (scripts/benchmarks/reference/rows.yaml), CPU only, 16 map
     workers on CPUs 0-15, a cold run of the whole sample per launch, one discarded warm-up launch per side, 3 interleaved
-    repeats per side, base e4048dd7cbbfbc71dacf58281fa0f9063675af9f, gain 8.0925 (+709.25%): the geometric mean of the speedups
+    repeats per side, base e4048dd7cbbfbc71dacf58281fa0f9063675af9f, gain 13.8492 (+1284.92%): the geometric mean of the speedups
     of the 1 points both sides fit, a point within noise counted as 1.0 (none). Not measured: none. Checks passed on every
     repeat: inputs, batch_digests.'
   points:
   - label: whole sample
-    baseline: 3066662.7
-    value: 24817057.1
+    baseline: 3429256.9
+    value: 47492404.6
 
