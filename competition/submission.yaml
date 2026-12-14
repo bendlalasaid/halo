@@ -67,7 +67,8 @@ partner:
   url: https://boite412--halo-tokenize-demo.us-east.modal.run
   video: ''
 final_review: true
-trajectories: []
+trajectories:
+- competition/trajectories.tar.gz
 builds_on: []
 writeup: https://huggingface.co/spaces/benzaid/halo-tokenization
 artifacts:
@@ -75,7 +76,13 @@ artifacts:
 - competition/benchmark.txt
 agents:
 - name: OpenCode
-  model: DeepSeek V4.1 Flash Free
+  model: opencode/deepseek-v4.1-flash-free
+- name: OpenCode
+  model: openai/gpt-6.2-astra-pro
+- name: OpenCode
+  model: openrouter/meta/muse-ember-1.1:free
+- name: OpenCode
+  model: modal-glm/glm-5.4
 notes: 'The Muse row is custom because Meta''s models have no reference row: the rules
   measure such a change with a command of your own. Both sides ran on the same 16-CPU
   container with the tokenizer pinned to revision 1297fd7dfeac4598948a5d15886968435c81c2b7,
