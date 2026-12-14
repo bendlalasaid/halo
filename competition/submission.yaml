@@ -64,7 +64,8 @@ partner:
   url: https://boite412--halo-tokenize-demo.us-east.modal.run
   video: ''
 final_review: true
-trajectories: []
+trajectories:
+- competition/trajectories.tar.gz
 builds_on: []
 writeup: https://huggingface.co/spaces/benzaid/halo-tokenization
 artifacts:
@@ -72,7 +73,13 @@ artifacts:
 - competition/benchmark.txt
 agents:
 - name: OpenCode
-  model: DeepSeek V4.1 Flash Free
+  model: opencode/deepseek-v4.1-flash-free
+- name: OpenCode
+  model: openai/gpt-6.2-astra-pro
+- name: OpenCode
+  model: openrouter/meta/muse-ember-1.1:free
+- name: OpenCode
+  model: modal-glm/glm-5.4
 notes: The reference row is CPU-only. The reported run used a 16-CPU Modal container
   with no GPU; run.hardware is recorded as H100 because the manifest requires a GPU
   type, and the GPU was idle. The absolute base rate here (4,203,054) differs from
