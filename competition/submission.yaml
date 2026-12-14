@@ -63,7 +63,10 @@ partner:
     one 16-CPU container, 8 measured/warm-up launches, 329.4s wall time. The custom
     row is CPU-only; the GPU was idle. Modal also hosts the live demo, which runs
     the reference HF tokenizer and the native path on the same text and checks exact
-    parity, now including Muse Glimmer.'
+    parity, now including Muse Glimmer. Modal also hosts two live services built on
+    the fast path: a single-container demo that runs the reference HF tokenizer and
+    the native path on the same text and checks exact parity, and a fan-out service
+    that tokenizes shards of a text in parallel on 2 to 8 CPU containers (https://boite412--halo-tokenize-fanout.us-east.modal.run).'
   url: https://boite412--halo-tokenize-demo.us-east.modal.run
   video: ''
 final_review: true
@@ -93,11 +96,12 @@ notes: 'The Muse row is custom because Meta''s models have no reference row: the
   a model with no reference row.'
 limitations: Only the raw-text packed path (`pack_sequences` and `append_eos`). Chat
   and VLM paths keep the per-row map and filter. The fast path uses the optional `gigatoken`,
-  `awkward`, `pyarrow` and `numpy` packages in-process; if any is missing, the tokenizer has no
-  fast backend, or the call runs inside a multiprocessing worker, it falls back to the reference
-  map. The gain comes from the native Rust batch encoder and fewer Python calls, so
-  it shrinks on small corpora or when tokenization is already I/O-bound. `attention_mask`
-  is still written; output schema and row order are unchanged. No GPU work is measured.
+  `awkward`, `pyarrow` and `numpy` packages in-process; if any is missing, the tokenizer
+  has no fast backend, or the call runs inside a multiprocessing worker, it falls
+  back to the reference map. The gain comes from the native Rust batch encoder and
+  fewer Python calls, so it shrinks on small corpora or when tokenization is already
+  I/O-bound. `attention_mask` is still written; output schema and row order are unchanged.
+  No GPU work is measured.
 extra:
   model: meta-models/Muse-Glimmer-30B
   reference_row: muse-glimmer-30b-tokenization-cpu16
