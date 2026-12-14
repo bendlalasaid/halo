@@ -1,18 +1,18 @@
 # gpt-oss-20b-tokenization-cpu16 full base-vs-head evidence
 # track: opt-gpt-oss; model: openai/gpt-oss-20b
-# code head: d0a508691c77699b0a172a77af5d0a9777a88f53; base: e4048dd7cbbfbc71dacf58281fa0f9063675af9f
-# wall_seconds: 469.2; launch_seconds: 381.5
+# code head: 46c3c77a1872a30a6f4fd2b1a5c15eebe2012857; base: e4048dd7cbbfbc71dacf58281fa0f9063675af9f
+# wall_seconds: 487.7; launch_seconds: 433.3
 # Modal ran the official Halo 1.3.0 image in one 16-CPU container; the row is CPU-only.
 
-gpt-oss-20b-tokenization-cpu16 base=e4048dd7cbbfbc71dacf58281fa0f9063675af9f head=d0a508691c77699b0a172a77af5d0a9777a88f53 CPU affinity=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+gpt-oss-20b-tokenization-cpu16 base=e4048dd7cbbfbc71dacf58281fa0f9063675af9f head=46c3c77a1872a30a6f4fd2b1a5c15eebe2012857 CPU affinity=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
 Filesystem      Size  Used Avail Use% Mounted on
 none            512G  4.0K  512G   1% /
                total        used        free      shared  buff/cache   available
-Mem:           793Gi        77Mi       793Gi          0B        23Mi       793Gi
+Mem:           396Gi        77Mi       396Gi          0B        23Mi       396Gi
 Swap:             0B          0B          0B
-/tmp/tmpa08nxtxa/work.bundle is okay
+/tmp/tmpdbgv4r53/work.bundle is okay
 The bundle contains this ref:
-d0a508691c77699b0a172a77af5d0a9777a88f53 refs/heads/work
+46c3c77a1872a30a6f4fd2b1a5c15eebe2012857 refs/heads/work
 The bundle requires this ref:
 e4048dd7cbbfbc71dacf58281fa0f9063675af9f 
 The bundle uses this hash algorithm: sha1
@@ -46,8 +46,8 @@ tests/cpu/data/test_rejection_sentinels.py: 39 warnings
     self.pid = os.fork()
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-18 passed, 57 warnings in 42.82s
-[compare] scratch root /tmp/tmpa08nxtxa/reference (from --root)
+18 passed, 57 warnings in 49.50s
+[compare] scratch root /tmp/tmpdbgv4r53/reference (from --root)
 [compare] gpt-oss-20b-tokenization-cpu16: 6 measured launches and 2 discarded warm-up launches, each a cold tokenization run over the whole sample on 16 pinned CPUs. A launch an earlier run of the same base, head and kit finished is read back.
 /usr/local/lib/python3.12/dist-packages/fla/utils/hardware.py:62: UserWarning: Triton is not supported on current platform, roll back to CPU.
   _cpu_device_warning()
@@ -65,44 +65,44 @@ tests/cpu/data/test_rejection_sentinels.py: 39 warnings
 }
 
 Fetching 9 files:   0%|          | 0/9 [00:00<?, ?it/s]Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
-12/04/2026 18:16:39 - WARNING - huggingface_hub.utils._http - Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+12/14/2026 00:59:50 - WARNING - huggingface_hub.utils._http - Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
 
-Fetching 9 files:  22%|██▏       | 2/9 [00:00<00:00, 18.45it/s]
-Fetching 9 files: 100%|██████████| 9/9 [00:00<00:00, 18.67it/s]
-Fetching 9 files: 100%|██████████| 9/9 [00:00<00:00, 18.58it/s]
-[compare] gpt-oss-20b-tokenization-cpu16 whole sample head in /tmp/tmpa08nxtxa/artifacts/comparison/sample/warm-up-head
-[compare] gpt-oss-20b-tokenization-cpu16 whole sample base in /tmp/tmpa08nxtxa/artifacts/comparison/sample/warm-up-base
-[compare] gpt-oss-20b-tokenization-cpu16 whole sample base in /tmp/tmpa08nxtxa/artifacts/comparison/sample/base-1
-[compare] gpt-oss-20b-tokenization-cpu16 whole sample head in /tmp/tmpa08nxtxa/artifacts/comparison/sample/head-1
-[compare] gpt-oss-20b-tokenization-cpu16 whole sample head in /tmp/tmpa08nxtxa/artifacts/comparison/sample/head-2
-[compare] gpt-oss-20b-tokenization-cpu16 whole sample base in /tmp/tmpa08nxtxa/artifacts/comparison/sample/base-2
-[compare] gpt-oss-20b-tokenization-cpu16 whole sample base in /tmp/tmpa08nxtxa/artifacts/comparison/sample/base-3
-[compare] gpt-oss-20b-tokenization-cpu16 whole sample head in /tmp/tmpa08nxtxa/artifacts/comparison/sample/head-3
-gpt-oss-20b-tokenization-cpu16: base e4048dd7cbbf, head d0a508691c77
+Fetching 9 files:  22%|██▏       | 2/9 [00:00<00:00, 19.72it/s]
+Fetching 9 files: 100%|██████████| 9/9 [00:00<00:00, 22.64it/s]
+Fetching 9 files: 100%|██████████| 9/9 [00:00<00:00, 22.28it/s]
+[compare] gpt-oss-20b-tokenization-cpu16 whole sample head in /tmp/tmpdbgv4r53/artifacts/comparison/sample/warm-up-head
+[compare] gpt-oss-20b-tokenization-cpu16 whole sample base in /tmp/tmpdbgv4r53/artifacts/comparison/sample/warm-up-base
+[compare] gpt-oss-20b-tokenization-cpu16 whole sample base in /tmp/tmpdbgv4r53/artifacts/comparison/sample/base-1
+[compare] gpt-oss-20b-tokenization-cpu16 whole sample head in /tmp/tmpdbgv4r53/artifacts/comparison/sample/head-1
+[compare] gpt-oss-20b-tokenization-cpu16 whole sample head in /tmp/tmpdbgv4r53/artifacts/comparison/sample/head-2
+[compare] gpt-oss-20b-tokenization-cpu16 whole sample base in /tmp/tmpdbgv4r53/artifacts/comparison/sample/base-2
+[compare] gpt-oss-20b-tokenization-cpu16 whole sample base in /tmp/tmpdbgv4r53/artifacts/comparison/sample/base-3
+[compare] gpt-oss-20b-tokenization-cpu16 whole sample head in /tmp/tmpdbgv4r53/artifacts/comparison/sample/head-3
+gpt-oss-20b-tokenization-cpu16: base e4048dd7cbbf, head 46c3c77a1872
 CPU only: 16 map workers on CPUs 0-15
 point                   base text-tokens/s  head text-tokens/s  speedup  checks
-whole sample                   3,732,270.6        11,366,887.2    3.046  inputs ok, batch_digests ok
-gain (geometric mean over 1 of 1 points): 3.046 (+204.6%, 1 points outside noise)
-[compare] wrote /tmp/tmpa08nxtxa/artifacts/comparison/result.json
-gpt-oss-20b-tokenization-cpu16: base e4048dd7cbbf, head d0a508691c77
+whole sample                   2,962,599.2        20,852,993.5    7.039  inputs ok, batch_digests ok
+gain (geometric mean over 1 of 1 points): 7.039 (+603.9%, 1 points outside noise)
+[compare] wrote /tmp/tmpdbgv4r53/artifacts/comparison/result.json
+gpt-oss-20b-tokenization-cpu16: base e4048dd7cbbf, head 46c3c77a1872
 CPU only: 16 map workers on CPUs 0-15
 point                   base text-tokens/s  head text-tokens/s  speedup  checks
-whole sample                   3,732,270.6        11,366,887.2    3.046  inputs ok, batch_digests ok
-gain (geometric mean over 1 of 1 points): 3.046 (+204.6%, 1 points outside noise)
+whole sample                   2,962,599.2        20,852,993.5    7.039  inputs ok, batch_digests ok
+gain (geometric mean over 1 of 1 points): 7.039 (+603.9%, 1 points outside noise)
 
 result:
   metric: text-tokens per second over the whole pinned text sample, on 16 pinned CPUs
   unit: text-tokens/s
   repeats: 3
-  baseline: 3732270.6
-  value: 11366887.2
+  baseline: 2962599.2
+  value: 20852993.5
   conditions: 'reference row gpt-oss-20b-tokenization-cpu16 (scripts/benchmarks/reference/rows.yaml), CPU only, 16 map workers
     on CPUs 0-15, a cold run of the whole sample per launch, one discarded warm-up launch per side, 3 interleaved repeats
-    per side, base e4048dd7cbbfbc71dacf58281fa0f9063675af9f, gain 3.0456 (+204.56%): the geometric mean of the speedups of
+    per side, base e4048dd7cbbfbc71dacf58281fa0f9063675af9f, gain 7.0387 (+603.87%): the geometric mean of the speedups of
     the 1 points both sides fit, a point within noise counted as 1.0 (none). Not measured: none. Checks passed on every repeat:
     inputs, batch_digests.'
   points:
   - label: whole sample
-    baseline: 3732270.6
-    value: 11366887.2
+    baseline: 2962599.2
+    value: 20852993.5
 
