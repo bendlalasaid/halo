@@ -4,15 +4,19 @@ import functools
 import hashlib
 import logging
 import os
+import tempfile
 import time
 from collections.abc import Callable
+from pathlib import Path
 from typing import Any
 
 import numpy as np
 import pyarrow as pa
 import torch
 from datasets import Dataset, Features, Value
+from datasets import config as datasets_config
 from datasets.fingerprint import update_fingerprint
+from datasets.table import MemoryMappedTable
 from jinja2 import TemplateError
 from PIL import UnidentifiedImageError
 from PIL.Image import DecompressionBombError
@@ -293,6 +297,21 @@ def _arrow_strings_to_awkward(column: Any) -> Any:
     return ak.Array(layout)
 
 
+def _cache_table(table: pa.Table) -> Any:
+    """Write ``table`` as an Arrow cache file and return it memory-mapped, as ``Dataset.map`` leaves its output.
+
+    The maps that follow, the filter and the packing, read their input in worker processes. A memory-mapped
+    table is shared by all of them; an in-memory table of this size is copied into every worker instead, which
+    made packing about 25 times slower than on the reference path.
+    """
+    root = Path(datasets_config.HF_DATASETS_CACHE)
+    root.mkdir(parents=True, exist_ok=True)
+    path = Path(tempfile.mkdtemp(prefix="halo-fast-text-", dir=root)) / "data.arrow"
+    with pa.OSFile(str(path), "wb") as sink, pa.ipc.new_stream(sink, table.schema) as writer:
+        writer.write_table(table)
+    return MemoryMappedTable.from_file(str(path))
+
+
 def _tokenize_text_fast(
     dataset: Dataset,
     tokenizer: PreTrainedTokenizer,
@@ -380,7 +399,7 @@ def _tokenize_text_fast(
                 "text_field": config.text_field,
             },
         )
-        out_dataset = Dataset(out_table, fingerprint=fingerprint)
+        out_dataset = Dataset(_cache_table(out_table), split=dataset.split, fingerprint=fingerprint)
         logger.info(f"[fast-text] encoded {len(out_table)} rows in {time.perf_counter() - began:.3f}s")
         if len(out_table) != kept_count:
             return None
