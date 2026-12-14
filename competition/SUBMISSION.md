@@ -7,7 +7,7 @@
 - Category: `tokenization`
 - Reference row: `nemotron-3.5-lightning-tokenization-cpu16`
 - Best-use tracks: `modal`
-- Team lead: @bendlalasaid
+- Team lead: @benzaid32
 - Branch of the public fork that holds the final code: `opt-nemotron`
 - Writeup: <https://huggingface.co/spaces/benzaid/halo-tokenization>
 - Live demo: <https://boite412--halo-tokenize-demo.us-east.modal.run>
@@ -55,4 +55,4 @@ Only the raw-text packed path (`pack_sequences` and `append_eos`). Chat and VLM 
 
 ## Acknowledgment
 
-- Rules read and accepted by: @bendlalasaid, 2026-12-01
+- Rules read and accepted by: @benzaid32, 2026-12-01
