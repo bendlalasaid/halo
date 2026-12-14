@@ -27,9 +27,9 @@
  ],
  "warm_up": "run",
  "base_commit": "e4048dd7cbbfbc71dacf58281fa0f9063675af9f",
- "head_commit": "d0a508691c77699b0a172a77af5d0a9777a88f53",
+ "head_commit": "d9ab38ff3158b52d447e55d32c1e10e9ba8639f3",
  "head": {
-  "commit": "d0a508691c77699b0a172a77af5d0a9777a88f53",
+  "commit": "d9ab38ff3158b52d447e55d32c1e10e9ba8639f3",
   "modified": false,
   "changes_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
  },
@@ -45,7 +45,7 @@
    "base": "c013adb6f4eb5ad3ef6599ed04ff7f56849ee04d990d229f94cee8b86e82e3b6"
   },
   "scripts/benchmarks/reference/compare_muse.py": {
-   "head": "8c8d45bed7e7149420749c6d45b4509a11d856f5ac58fbe47904683b1d9e6b32",
+   "head": "342f20cdf39df633b54c2d083bfe0a44f67e2f04457a46343b96f67b5671b686",
    "base": null
   }
  },
@@ -84,49 +84,49 @@
    "fit_problems": [],
    "base_fits": true,
    "head_fits": true,
-   "base_rate": 5240625.444738307,
+   "base_rate": 4652291.6379921185,
    "base_repeats": [
-    5461602.9652105095,
-    5240625.444738307,
-    5130684.610349908
+    4491076.9960294645,
+    4652291.6379921185,
+    4725865.753559797
    ],
    "base_launches": [
     {
-     "tokens_per_second": 5461602.9652105095,
-     "dir": "/tmp/tmpjz7kc02x/out/comparison/sample/base-1"
+     "tokens_per_second": 4491076.9960294645,
+     "dir": "/tmp/tmp2y5sof5r/out/comparison/sample/base-1"
     },
     {
-     "tokens_per_second": 5240625.444738307,
-     "dir": "/tmp/tmpjz7kc02x/out/comparison/sample/base-2"
+     "tokens_per_second": 4652291.6379921185,
+     "dir": "/tmp/tmp2y5sof5r/out/comparison/sample/base-2"
     },
     {
-     "tokens_per_second": 5130684.610349908,
-     "dir": "/tmp/tmpjz7kc02x/out/comparison/sample/base-3"
+     "tokens_per_second": 4725865.753559797,
+     "dir": "/tmp/tmp2y5sof5r/out/comparison/sample/base-3"
     }
    ],
-   "head_rate": 12903879.55274097,
+   "head_rate": 76774173.46473314,
    "head_repeats": [
-    12903879.55274097,
-    13114429.078381998,
-    12173745.25625812
+    76841017.38229918,
+    76774173.46473314,
+    76486289.59640346
    ],
    "head_launches": [
     {
-     "tokens_per_second": 12903879.55274097,
-     "dir": "/tmp/tmpjz7kc02x/out/comparison/sample/head-1"
+     "tokens_per_second": 76841017.38229918,
+     "dir": "/tmp/tmp2y5sof5r/out/comparison/sample/head-1"
     },
     {
-     "tokens_per_second": 13114429.078381998,
-     "dir": "/tmp/tmpjz7kc02x/out/comparison/sample/head-2"
+     "tokens_per_second": 76774173.46473314,
+     "dir": "/tmp/tmp2y5sof5r/out/comparison/sample/head-2"
     },
     {
-     "tokens_per_second": 12173745.25625812,
-     "dir": "/tmp/tmpjz7kc02x/out/comparison/sample/head-3"
+     "tokens_per_second": 76486289.59640346,
+     "dir": "/tmp/tmp2y5sof5r/out/comparison/sample/head-3"
     }
    ],
-   "noise_margin": 0.10934895412024319,
+   "noise_margin": 0.07570100150632376,
    "within_noise": false,
-   "speedup": 2.462278536943854,
+   "speedup": 16.50244211643363,
    "checks": {
     "inputs": {
      "pass": true,
@@ -166,13 +166,13 @@
   }
  ],
  "verdict": {
-  "gain": 2.462278536943854,
+  "gain": 16.50244211643363,
   "points_measured": 1,
   "points_outside_noise": 1,
   "points_fit_on_head_only": [],
   "failed": [],
   "pass": true
  },
- "wall_seconds": 468.5,
- "launch_seconds": 283.2
+ "wall_seconds": 329.4,
+ "launch_seconds": 281.6
 }
