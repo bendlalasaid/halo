@@ -58,9 +58,10 @@ finetune:
 partner:
   used: 'Modal ran the official Halo image for the 18 CPU tests and the full base-vs-head
     benchmark: one 16-CPU container, 8 measured/warm-up launches, 426.0s wall time.
-    The reference row is CPU-only; the GPU was idle. Modal also hosts the live demo,
-    which runs the reference HF tokenizer and the native path on the same text and
-    checks exact parity.'
+    The reference row is CPU-only; the GPU was idle. Modal also hosts two live services
+    built on the fast path: a single-container demo that runs the reference HF tokenizer
+    and the native path on the same text and checks exact parity, and a fan-out service
+    that tokenizes shards of a text in parallel on 2 to 8 CPU containers (https://boite412--halo-tokenize-fanout.us-east.modal.run).'
   url: https://boite412--halo-tokenize-demo.us-east.modal.run
   video: ''
 final_review: true
