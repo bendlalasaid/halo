@@ -2,6 +2,7 @@ schema: 1
 track: opt-inkling
 partner_tracks:
 - modal
+- firecrawl
 title: Native Rust tokenization fast path for Inkling 2 Small raw-text preparation
 description: Halo's raw-text preparation called the HF tokenizer once per document
   and then made a second dataset pass to drop rejected rows. This change keeps the
@@ -63,7 +64,13 @@ partner:
     The reference row is CPU-only; the GPU was idle. Modal also hosts the live demo,
     which runs the reference HF tokenizer and the native path on the same text and
     checks exact parity. It also hosts a fan-out service that tokenizes shards of
-    a text in parallel on 2 to 8 CPU containers (https://boite412--halo-tokenize-fanout.us-east.modal.run).'
+    a text in parallel on 2 to 8 CPU containers (https://boite412--halo-tokenize-fanout.us-east.modal.run).
+    Firecrawl collected the corpus for a fresh-text check: 227 public web pages in
+    28 languages and scripts (13,710,366 characters), each scraped with its v2 scrape
+    endpoint on 2026-12-14 at one credit per page, 227 credits in total. The pages
+    are published at https://huggingface.co/datasets/benzaid/halo-fresh-web-text;
+    the reference path and the fast path were then run on every page and their tokens
+    compared (competition/fresh-text-check.json).'
   url: https://boite412--halo-tokenize-demo.us-east.modal.run
   video: ''
 final_review: true
@@ -74,6 +81,7 @@ writeup: https://huggingface.co/spaces/benzaid/halo-tokenization
 artifacts:
 - competition/result.json
 - competition/benchmark.txt
+- competition/fresh-text-check.json
 agents:
 - name: OpenCode
   model: opencode/deepseek-v4.1-flash-free
