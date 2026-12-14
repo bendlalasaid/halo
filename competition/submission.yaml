@@ -86,8 +86,8 @@ notes: 'The Muse row is custom because Meta''s models have no reference row: the
   a model with no reference row.'
 limitations: Only the raw-text packed path (`pack_sequences` and `append_eos`). Chat
   and VLM paths keep the per-row map and filter. The fast path uses the optional `gigatoken`,
-  `awkward`, `pyarrow` and `numpy` packages and a writable temp directory; if any
-  is missing or the tokenizer has no fast backend, it falls back to the reference
+  `awkward`, `pyarrow` and `numpy` packages in-process; if any is missing, the tokenizer has no
+  fast backend, or the call runs inside a multiprocessing worker, it falls back to the reference
   map. The gain comes from the native Rust batch encoder and fewer Python calls, so
   it shrinks on small corpora or when tokenization is already I/O-bound. `attention_mask`
   is still written; output schema and row order are unchanged. No GPU work is measured.
