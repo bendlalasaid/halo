@@ -1,18 +1,18 @@
 # nemotron-3.5-lightning-tokenization-cpu16 full base-vs-head evidence
 # track: opt-nemotron; model: nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16
-# code head: d0a508691c77699b0a172a77af5d0a9777a88f53; base: e4048dd7cbbfbc71dacf58281fa0f9063675af9f
-# wall_seconds: 588.9; launch_seconds: 450.4
+# code head: 46c3c77a1872a30a6f4fd2b1a5c15eebe2012857; base: e4048dd7cbbfbc71dacf58281fa0f9063675af9f
+# wall_seconds: 411.5; launch_seconds: 359.1
 # Modal ran the official Halo 1.3.0 image in one 16-CPU container; the row is CPU-only.
 
-nemotron-3.5-lightning-tokenization-cpu16 base=e4048dd7cbbfbc71dacf58281fa0f9063675af9f head=d0a508691c77699b0a172a77af5d0a9777a88f53 CPU affinity=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+nemotron-3.5-lightning-tokenization-cpu16 base=e4048dd7cbbfbc71dacf58281fa0f9063675af9f head=46c3c77a1872a30a6f4fd2b1a5c15eebe2012857 CPU affinity=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
 Filesystem      Size  Used Avail Use% Mounted on
 none            512G  4.0K  512G   1% /
                total        used        free      shared  buff/cache   available
 Mem:           396Gi        77Mi       396Gi          0B        23Mi       396Gi
 Swap:             0B          0B          0B
-/tmp/tmpbixa0zzj/work.bundle is okay
+/tmp/tmp6lqdgck6/work.bundle is okay
 The bundle contains this ref:
-d0a508691c77699b0a172a77af5d0a9777a88f53 refs/heads/work
+46c3c77a1872a30a6f4fd2b1a5c15eebe2012857 refs/heads/work
 The bundle requires this ref:
 e4048dd7cbbfbc71dacf58281fa0f9063675af9f 
 The bundle uses this hash algorithm: sha1
@@ -46,8 +46,8 @@ tests/cpu/data/test_rejection_sentinels.py: 39 warnings
     self.pid = os.fork()
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-18 passed, 57 warnings in 56.54s
-[compare] scratch root /tmp/tmpbixa0zzj/reference (from --root)
+18 passed, 57 warnings in 48.36s
+[compare] scratch root /tmp/tmp6lqdgck6/reference (from --root)
 [compare] nemotron-3.5-lightning-tokenization-cpu16: 6 measured launches and 2 discarded warm-up launches, each a cold tokenization run over the whole sample on 16 pinned CPUs. A launch an earlier run of the same base, head and kit finished is read back.
 /usr/local/lib/python3.12/dist-packages/fla/utils/hardware.py:62: UserWarning: Triton is not supported on current platform, roll back to CPU.
   _cpu_device_warning()
@@ -65,44 +65,43 @@ tests/cpu/data/test_rejection_sentinels.py: 39 warnings
 }
 
 Fetching 7 files:   0%|          | 0/7 [00:00<?, ?it/s]Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
-12/04/2026 18:29:17 - WARNING - huggingface_hub.utils._http - Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+12/14/2026 01:32:39 - WARNING - huggingface_hub.utils._http - Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
 
-Fetching 7 files:  14%|█▍        | 1/7 [00:00<00:01,  3.48it/s]
-Fetching 7 files: 100%|██████████| 7/7 [00:01<00:00,  3.72it/s]
-Fetching 7 files: 100%|██████████| 7/7 [00:01<00:00,  3.70it/s]
-[compare] nemotron-3.5-lightning-tokenization-cpu16 whole sample head in /tmp/tmpbixa0zzj/artifacts/comparison/sample/warm-up-head
-[compare] nemotron-3.5-lightning-tokenization-cpu16 whole sample base in /tmp/tmpbixa0zzj/artifacts/comparison/sample/warm-up-base
-[compare] nemotron-3.5-lightning-tokenization-cpu16 whole sample base in /tmp/tmpbixa0zzj/artifacts/comparison/sample/base-1
-[compare] nemotron-3.5-lightning-tokenization-cpu16 whole sample head in /tmp/tmpbixa0zzj/artifacts/comparison/sample/head-1
-[compare] nemotron-3.5-lightning-tokenization-cpu16 whole sample head in /tmp/tmpbixa0zzj/artifacts/comparison/sample/head-2
-[compare] nemotron-3.5-lightning-tokenization-cpu16 whole sample base in /tmp/tmpbixa0zzj/artifacts/comparison/sample/base-2
-[compare] nemotron-3.5-lightning-tokenization-cpu16 whole sample base in /tmp/tmpbixa0zzj/artifacts/comparison/sample/base-3
-[compare] nemotron-3.5-lightning-tokenization-cpu16 whole sample head in /tmp/tmpbixa0zzj/artifacts/comparison/sample/head-3
-nemotron-3.5-lightning-tokenization-cpu16: base e4048dd7cbbf, head d0a508691c77
+Fetching 7 files: 100%|██████████| 7/7 [00:00<00:00, 16.13it/s]
+Fetching 7 files: 100%|██████████| 7/7 [00:00<00:00, 16.04it/s]
+[compare] nemotron-3.5-lightning-tokenization-cpu16 whole sample head in /tmp/tmp6lqdgck6/artifacts/comparison/sample/warm-up-head
+[compare] nemotron-3.5-lightning-tokenization-cpu16 whole sample base in /tmp/tmp6lqdgck6/artifacts/comparison/sample/warm-up-base
+[compare] nemotron-3.5-lightning-tokenization-cpu16 whole sample base in /tmp/tmp6lqdgck6/artifacts/comparison/sample/base-1
+[compare] nemotron-3.5-lightning-tokenization-cpu16 whole sample head in /tmp/tmp6lqdgck6/artifacts/comparison/sample/head-1
+[compare] nemotron-3.5-lightning-tokenization-cpu16 whole sample head in /tmp/tmp6lqdgck6/artifacts/comparison/sample/head-2
+[compare] nemotron-3.5-lightning-tokenization-cpu16 whole sample base in /tmp/tmp6lqdgck6/artifacts/comparison/sample/base-2
+[compare] nemotron-3.5-lightning-tokenization-cpu16 whole sample base in /tmp/tmp6lqdgck6/artifacts/comparison/sample/base-3
+[compare] nemotron-3.5-lightning-tokenization-cpu16 whole sample head in /tmp/tmp6lqdgck6/artifacts/comparison/sample/head-3
+nemotron-3.5-lightning-tokenization-cpu16: base e4048dd7cbbf, head 46c3c77a1872
 CPU only: 16 map workers on CPUs 0-15
 point                   base text-tokens/s  head text-tokens/s  speedup  checks
-whole sample                   3,199,000.9        10,982,515.0    3.433  inputs ok, batch_digests ok
-gain (geometric mean over 1 of 1 points): 3.433 (+243.3%, 1 points outside noise)
-[compare] wrote /tmp/tmpbixa0zzj/artifacts/comparison/result.json
-nemotron-3.5-lightning-tokenization-cpu16: base e4048dd7cbbf, head d0a508691c77
+whole sample                   3,736,259.2        28,164,401.3    7.538  inputs ok, batch_digests ok
+gain (geometric mean over 1 of 1 points): 7.538 (+653.8%, 1 points outside noise)
+[compare] wrote /tmp/tmp6lqdgck6/artifacts/comparison/result.json
+nemotron-3.5-lightning-tokenization-cpu16: base e4048dd7cbbf, head 46c3c77a1872
 CPU only: 16 map workers on CPUs 0-15
 point                   base text-tokens/s  head text-tokens/s  speedup  checks
-whole sample                   3,199,000.9        10,982,515.0    3.433  inputs ok, batch_digests ok
-gain (geometric mean over 1 of 1 points): 3.433 (+243.3%, 1 points outside noise)
+whole sample                   3,736,259.2        28,164,401.3    7.538  inputs ok, batch_digests ok
+gain (geometric mean over 1 of 1 points): 7.538 (+653.8%, 1 points outside noise)
 
 result:
   metric: text-tokens per second over the whole pinned text sample, on 16 pinned CPUs
   unit: text-tokens/s
   repeats: 3
-  baseline: 3199000.9
-  value: 10982515.0
+  baseline: 3736259.2
+  value: 28164401.3
   conditions: 'reference row nemotron-3.5-lightning-tokenization-cpu16 (scripts/benchmarks/reference/rows.yaml), CPU only,
     16 map workers on CPUs 0-15, a cold run of the whole sample per launch, one discarded warm-up launch per side, 3 interleaved
-    repeats per side, base e4048dd7cbbfbc71dacf58281fa0f9063675af9f, gain 3.4331 (+243.31%): the geometric mean of the speedups
+    repeats per side, base e4048dd7cbbfbc71dacf58281fa0f9063675af9f, gain 7.5381 (+653.81%): the geometric mean of the speedups
     of the 1 points both sides fit, a point within noise counted as 1.0 (none). Not measured: none. Checks passed on every
     repeat: inputs, batch_digests.'
   points:
   - label: whole sample
-    baseline: 3199000.9
-    value: 10982515.0
+    baseline: 3736259.2
+    value: 28164401.3
 

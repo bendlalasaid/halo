@@ -14,20 +14,18 @@
 
 ## What changed and why
 
-Halo's raw-text preparation called the HF tokenizer once per document and then made a second dataset pass to drop rows the tokenizer rejected. The new fast path in `halo/data/preprocessed/tokenization.py` keeps the same kept-row filter, trailing EOS and row order, but writes the selected text rows to a temp parquet directly from Arrow and writes the tokenizer JSON, then runs `halo/data/preprocessed/native_encode.py` in a fresh subprocess. The child loads the Nemotron 3.5 Lightning tokenizer with `gigatoken`, calls `encode_files(..., parallel=True)`, inserts the EOS with a vectorized mask, and writes the packed `input_ids` (int32) and `attention_mask` (int8) columns as an Arrow IPC file. The parent reads that table back as a `Dataset`.
-
-The fresh process matters: the benchmark's preparation process cannot use its inherited Rayon pool, so the native encoder serializes there; a fresh interpreter gets the full 16-CPU pool. The Arrow file also avoids copying the tokenized rows through a multiprocessing pipe. The output is unchanged: every `input_ids` row, `attention_mask` and row order is identical. Chat and VLM paths still use the per-row map and filter; if the optional native path is unavailable, the code falls back to the reference map.
+Halo's raw-text preparation called the HF tokenizer once per document and then made a second dataset pass to drop rows the tokenizer rejected. The new fast path in `halo/data/preprocessed/tokenization.py` keeps the same kept-row filter, trailing EOS and row order, but computes the kept-row mask directly on the Arrow column with `pyarrow.compute` (valid and non-empty), hands that column to `gigatoken` as a zero-copy awkward view over the same Arrow buffers (`ak.from_arrow` on the chunked column, built from the fast backend tokenizer, `encode_batch(..., parallel=True)` explicitly), reads the encoder's offset/content buffers directly, inserts the EOS with a vectorized mask, and assembles the packed `input_ids` (int32) and `attention_mask` (int8) columns as Arrow. There is no subprocess, no temp file, and no Python string materialization — profiling the pinned sample showed materializing the column as Python strings alone cost about 2.4s, and a parquet round-trip through a child process cost more than the encode itself (about 0.4s). The output is unchanged: every `input_ids` row, `attention_mask` and row order is identical. Chat and VLM paths still use the per-row map and filter; if the optional native path is unavailable (missing dependency, no fast tokenizer backend, or called inside a multiprocessing worker), the code falls back to the reference map.
 
 ## Result
 
 Whole pinned FineWeb-Edu sample, Nemotron 3.5 Lightning tokenizer, 16 pinned CPUs, 3 interleaved repeats after one discarded warm-up per side:
 
-- Baseline: **3,199,000.9 text-tokens/s**
-- With this change: **10,982,515.0 text-tokens/s**
-- Speedup: **3.433x (+243.3%)**
+- Baseline: **3,736,259.2 text-tokens/s**
+- With this change: **28,164,401.3 text-tokens/s**
+- Speedup: **7.538x (+653.8%)**
 - Checks: `inputs ok`, `batch_digests ok` on every repeat
 
-Measured point: `whole sample` - 3,199,000.9 -> 10,982,515.0 text-tokens/s. The tokenize stage falls from 32.7s to 9.5s (median of the three repeats). The measured head commit is `d0a50869`; the final code is on branch `opt-nemotron`.
+Measured point: `whole sample` - 3,736,259.2 -> 28,164,401.3 text-tokens/s. The tokenize stage falls from 28.0s to 3.7s (median of the three repeats). The measured head commit is `46c3c77a`; the final code is on branch `opt-nemotron`.
 
 ## How to reproduce
 
@@ -51,7 +49,7 @@ Nothing beyond the Halo base commit and the libraries and data named in the writ
 
 ## Limits
 
-Only the raw-text packed path (`pack_sequences` and `append_eos`). Chat and VLM paths keep the per-row map and filter. The fast path uses the optional `gigatoken`, `awkward`, `pyarrow` and `numpy` packages and a writable temp directory; if any is missing or the tokenizer has no fast backend, it falls back to the reference map. The gain comes from the native Rust batch encoder and fewer Python calls, so it shrinks on small corpora or when tokenization is already I/O-bound. `attention_mask` is still written; output schema and row order are unchanged. No GPU work is measured.
+Only the raw-text packed path (`pack_sequences` and `append_eos`). Chat and VLM paths keep the per-row map and filter. The fast path uses the optional `gigatoken`, `awkward`, `pyarrow` and `numpy` packages in-process; if any is missing, the tokenizer has no fast backend, or the call happens inside a multiprocessing worker, it falls back to the reference map. The gain comes from the native Rust batch encoder and fewer Python calls, so it shrinks on small corpora or when tokenization is already I/O-bound. `attention_mask` is still written; output schema and row order are unchanged. No GPU work is measured.
 
 ## Acknowledgment
 
