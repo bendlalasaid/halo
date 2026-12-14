@@ -14,18 +14,20 @@
 
 ## What changed and why
 
-Halo's raw-text preparation called the HF tokenizer once per document and then made a second dataset pass to drop rows the tokenizer rejected. The new fast path in `halo/data/preprocessed/tokenization.py` keeps the same kept-row filter, trailing EOS and row order, but computes the kept-row mask directly on the Arrow column with `pyarrow.compute` (valid and non-empty), hands that column to `gigatoken` as a zero-copy awkward view over the same Arrow buffers (`ak.from_arrow` on the chunked column, built from the fast backend tokenizer, `encode_batch(..., parallel=True)` explicitly), reads the encoder's offset/content buffers directly, inserts the EOS with a vectorized mask, and assembles the packed `input_ids` (int32) and `attention_mask` (int8) columns as Arrow. There is no subprocess, no temp file, and no Python string materialization — profiling the pinned sample showed materializing the column as Python strings alone cost about 2.4s, and a parquet round-trip through a child process cost more than the encode itself (about 0.4s). The output is unchanged: every `input_ids` row, `attention_mask` and row order is identical. Chat and VLM paths still use the per-row map and filter; if the optional native path is unavailable (missing dependency, no fast tokenizer backend, or called inside a multiprocessing worker), the code falls back to the reference map.
+Halo's raw-text preparation called the HF tokenizer once per document and then made a second dataset pass to drop rows the tokenizer rejected. The new fast path in `halo/data/preprocessed/tokenization.py` keeps the same kept-row filter, trailing EOS and row order, but filters null rows on the Arrow column and hands it to `gigatoken` as a string array built directly from the column's own Arrow buffers, instead of `ak.from_arrow`, which recopies the text. Empty strings encode to nothing and their rows are dropped afterwards, which is the same set the reference path rejects. It reads the encoder's offset and token buffers directly, inserts the EOS with a vectorized mask, and assembles the packed `input_ids` (int32) and `attention_mask` (int8) columns as Arrow. The result `Dataset` is given the fingerprint that `Dataset.map` would derive from the input fingerprint and the transform, rather than re-hashing the whole output.
+
+There is no subprocess, no temp file and no Python string materialization. Profiling the pinned sample inside the reference kit showed where the earlier versions' time went: `ak.from_arrow`'s recopy of the text cost about 1.5 s, building the result `Dataset` about 0.3 s, and the encoding itself about 0.3 s. The output is unchanged: every `input_ids` row, `attention_mask` and row order is identical. Chat and VLM paths still use the per-row map and filter; if the optional native path is unavailable (missing dependency, no fast tokenizer backend, or called inside a multiprocessing worker), the code falls back to the reference map.
 
 ## Result
 
 Whole pinned FineWeb-Edu sample, Inkling 2 Small tokenizer, 16 pinned CPUs, 3 interleaved repeats after one discarded warm-up per side:
 
-- Baseline: **5,429,739.4 text-tokens/s**
-- With this change: **36,811,936.4 text-tokens/s**
-- Speedup: **6.780x (+578.0%)**
+- Baseline: **4,203,053.6 text-tokens/s**
+- With this change: **81,440,910.3 text-tokens/s**
+- Speedup: **19.377x (+1837.7%)**
 - Checks: `inputs ok`, `batch_digests ok` on every repeat
 
-Measured point: `whole sample` - 5,429,739.4 -> 36,811,936.4 text-tokens/s. The tokenize stage falls from 20.3s to 3.0s (median of the three repeats). The measured head commit is `46c3c77a`; the final code is on branch `opt-inkling`.
+Measured point: `whole sample` - 4,203,053.6 -> 81,440,910.3 text-tokens/s. The tokenize stage falls from 26.3s to 1.4s (median of the three repeats). The measured head commit is `7304a04f`; the final code is on branch `opt-inkling`.
 
 ## How to reproduce
 
