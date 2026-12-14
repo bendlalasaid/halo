@@ -44,7 +44,7 @@ optimization:
   dataset: HuggingFaceFW/fineweb-edu
   subset: sample-10BT
   dataset_reason: ''
-  post: ''
+  post: https://x.com/Benzaid_Said_/status/2132331390335394302
 finetune:
   checkpoint: ''
   recipe: ''
