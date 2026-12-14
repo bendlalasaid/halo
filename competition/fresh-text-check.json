@@ -1,0 +1,60 @@
+{
+ "pages": 227,
+ "rows_reference": 227,
+ "rows_fast": 227,
+ "columns": {
+  "input_ids": {
+   "values": 5947253,
+   "identical": true,
+   "dtype_reference": "int64",
+   "dtype_fast": "int32",
+   "sha256_reference": "a4d991070ffab1571119bc8e7d4e7301350b7dcc4a1dd69ecad13f272e44f5dd",
+   "sha256_fast": "b107b23a4f443914398c2e9ecdc2b9afadaba5be59a7ce8e2463fd3bfedbd835"
+  },
+  "attention_mask": {
+   "values": 5947253,
+   "identical": true,
+   "dtype_reference": "int64",
+   "dtype_fast": "int8",
+   "sha256_reference": "eca0f970094c8141adc736021df5eea8b6092ac6bb1c1b8b34c8faa3a86eccc2",
+   "sha256_fast": "1d919595a278b1c35900f49a6878efef46f8f72f01e8f6d572bc11a22af9cfe3"
+  }
+ },
+ "reference_seconds": 7.152,
+ "fast_seconds": 0.646,
+ "characters": 13710366,
+ "pages_per_language": {
+  "ar": 8,
+  "bg": 8,
+  "bn": 8,
+  "cs": 8,
+  "de": 9,
+  "el": 8,
+  "en": 10,
+  "es": 8,
+  "fi": 8,
+  "fr": 8,
+  "he": 8,
+  "hi": 8,
+  "hu": 8,
+  "id": 8,
+  "it": 8,
+  "ja": 8,
+  "ko": 8,
+  "nl": 8,
+  "pl": 8,
+  "pt": 8,
+  "ro": 8,
+  "ru": 8,
+  "sv": 8,
+  "th": 8,
+  "tr": 8,
+  "uk": 8,
+  "vi": 8,
+  "zh": 8
+ },
+ "halo_commit": "a2a0aea67a849de0473f9ea44b8c9cc6314ff8ba",
+ "note": "Ad hoc check, not a reference row. Both paths ran on the same 227 pages in the official Halo 1.3.0 image on one 16-CPU Modal container with the Qwen3-4B-Instruct-2507 tokenizer. input_ids and attention_mask values are identical. The reference map in this check emitted int64 lists and the fast path emits int32 and int8, so the raw-byte hashes differ while every value is equal. The corpus was collected with Firecrawl; see https://huggingface.co/datasets/benzaid/halo-fresh-web-text.",
+ "collected_with": "Firecrawl v2 scrape, 2026-12-14, 227 credits",
+ "dataset": "benzaid/halo-fresh-web-text"
+}
