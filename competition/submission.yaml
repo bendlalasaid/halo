@@ -9,9 +9,11 @@ description: Halo's raw-text preparation called the HF tokenizer once per docume
   native Rust batch encoder as an awkward view over the column's own Arrow buffers
   (no copy of the text), drops empty rows after encoding, and assembles the packed
   int32/int8 token columns directly as Arrow from the encoder's buffers. The result
-  gets the fingerprint Dataset.map would derive instead of re-hashing the whole output.
-  On 16 pinned CPUs the FineWeb-Edu tokenize stage drops from 30.2s to 2.2s; the full
-  compare is 13.849x (3,429,256.9 -> 47,492,404.6 text-tokens/s) with input_ids and
+  gets the fingerprint Dataset.map would derive instead of re-hashing the whole output,
+  and is written as a memory-mapped cache table the way Dataset.map leaves its output,
+  so the packing step that follows reads it in its workers without copying it. On
+  16 pinned CPUs the FineWeb-Edu tokenize stage drops from 35.8s to 2.2s; the full
+  compare is 16.371x (2,894,587.2 -> 47,388,531.8 text-tokens/s) with input_ids and
   attention_mask bit-identical. Chat and VLM paths are unchanged; if the native path
   is unavailable (missing optional dependency, no fast tokenizer backend, or inside
   a multiprocessing worker) the code falls back to the reference map.
@@ -25,20 +27,20 @@ run:
 result:
   metric: text-tokens per second over the whole pinned text sample, on 16 pinned CPUs
   unit: text-tokens/s
-  baseline: 3429256.9
-  value: 47492404.6
+  baseline: 2894587.2
+  value: 47388531.8
   repeats: 3
   seed: null
   conditions: 'reference row gemma4-26b-a4b-tokenization-cpu16 (scripts/benchmarks/reference/rows.yaml),
     CPU only, 16 map workers on CPUs 0-15, a cold run of the whole sample per launch,
     one discarded warm-up launch per side, 3 interleaved repeats per side, base e4048dd7cbbfbc71dacf58281fa0f9063675af9f,
-    gain 13.8492 (+1284.92%): the geometric mean of the speedups of the 1 points both
+    gain 16.3714 (+1537.14%): the geometric mean of the speedups of the 1 points both
     sides fit, a point within noise counted as 1.0 (none). Not measured: none. Checks
     passed on every repeat: inputs, batch_digests.'
   points:
   - label: whole sample
-    baseline: 3429256.9
-    value: 47492404.6
+    baseline: 2894587.2
+    value: 47388531.8
 optimization:
   category: tokenization
   dataset: HuggingFaceFW/fineweb-edu
@@ -57,11 +59,11 @@ finetune:
   post: ''
 partner:
   used: 'Modal ran the official Halo image for the 18 CPU tests and the full base-vs-head
-    benchmark: one 16-CPU container, 8 measured/warm-up launches, 445.2s wall time.
-    The reference row is CPU-only; the GPU was idle. Modal also hosts two live services
-    built on the fast path: a single-container demo that runs the reference HF tokenizer
-    and the native path on the same text and checks exact parity, and a fan-out service
-    that tokenizes shards of a text in parallel on 2 to 8 CPU containers (https://boite412--halo-tokenize-fanout.us-east.modal.run).'
+    benchmark: one 16-CPU container, 8 measured/warm-up launches, 467.7s wall time.
+    The reference row is CPU-only; the GPU was idle. Modal also hosts the live demo,
+    which runs the reference HF tokenizer and the native path on the same text and
+    checks exact parity. It also hosts a fan-out service that tokenizes shards of
+    a text in parallel on 2 to 8 CPU containers (https://boite412--halo-tokenize-fanout.us-east.modal.run).'
   url: https://boite412--halo-tokenize-demo.us-east.modal.run
   video: ''
 final_review: true
@@ -83,7 +85,7 @@ agents:
   model: modal-glm/glm-5.4
 notes: The reference row is CPU-only. The reported run used a 16-CPU Modal container
   with no GPU; run.hardware is recorded as H100 because the manifest requires a GPU
-  type, and the GPU was idle. The absolute base rate here (3,429,257) differs from
+  type, and the GPU was idle. The absolute base rate here (2,894,587) differs from
   the row's published 4.44M on the organizers' hardware; both sides ran on the same
   container, so the reported gain is the comparison that matters. competition/result.json
   is the full run result and competition/benchmark.txt has the tests, table and result
